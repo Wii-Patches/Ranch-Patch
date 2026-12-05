@@ -94,9 +94,7 @@ if __name__ == '__main__':
     ap.add_argument('--no-sdhc', action='store_true', help='skip SDHC card support (and the IOS58 change)')
     ap.add_argument('--no-controller', action='store_true', help='skip Classic / GameCube controller support')
     a = ap.parse_args()
-    key = find_key(a.key)
-    if not key:
-        sys.exit('common-key.bin (the 16-byte Wii common key) not found; pass --key')
+    key = find_key(a.key)                              # None: use the built-in key
     sel = [f for f, off in (('sdhc', a.no_sdhc), ('controller', a.no_controller)) if not off]
     if not sel:
         sys.exit('nothing to do: both patches are switched off')

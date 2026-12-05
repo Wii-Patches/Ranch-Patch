@@ -18,6 +18,9 @@ def _al(n, a):
     return (n + a - 1) & ~(a - 1)
 
 
+COMMON_KEY = bytes.fromhex('ebe42a225e8593e448d9c5457381aaf7')   # built-in default; --key overrides
+
+
 class Wad:
     def __init__(self, data, common_key):
         hs, typ, ver, certlen, _res, tiklen, tmdlen, datalen, footlen = struct.unpack('>I2sH6I', data[:0x20])
@@ -48,10 +51,13 @@ class Wad:
 
     @classmethod
     def load(cls, path, key_path):
-        with open(key_path, 'rb') as f:
-            key = f.read()
-        if len(key) != 16:
-            raise ValueError('%s is not a 16-byte common key' % key_path)
+        if key_path is None:
+            key = COMMON_KEY
+        else:
+            with open(key_path, 'rb') as f:
+                key = f.read()
+            if len(key) != 16:
+                raise ValueError('%s is not a 16-byte common key' % key_path)
         with open(path, 'rb') as f:
             return cls(f.read(), key)
 

@@ -63,9 +63,8 @@ fed to the game as the Wii Remote / Nunchuk input in the first column:
 
 ### Patch your WAD
 
-You need a `.wad` of the game. Re-encrypting a WAD needs the 16-byte Wii **common key**
-(`common-key.bin`), which is not included: put it next to the patcher (or in `tools/prebuilt/`),
-or choose it in the app, or pass `--key`. Download the patcher for your system from the releases
+You need a `.wad` of the game. The Wii **common key** is built in; to use a different one,
+put a 16-byte `common-key.bin` next to the patcher, choose it in the app, or pass `--key`. Download the patcher for your system from the releases
 page or the latest CI run, or run it from source (Python 3 with tkinter and `pycryptodome`):
 
 ```bash
