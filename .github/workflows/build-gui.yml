@@ -98,6 +98,7 @@ jobs:
             || powershell -Command "Compress-Archive -Path Ranch-Patcher -DestinationPath ../Ranch-Patcher-${{ matrix.target }}.zip"
 
       - uses: actions/upload-artifact@v4
+        continue-on-error: true
         with:
           name: Ranch-Patcher-${{ matrix.target }}
           path: Ranch-Patcher-${{ matrix.target }}.*
