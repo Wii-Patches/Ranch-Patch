@@ -53,3 +53,9 @@ across zero-filled gaps between the unused MetroTRK exception stubs in Text 0:
 The patcher refuses to write a piece over anything that is not still zero, and checks the original
 `bl 0x80586910` at the hook site. The two patches and the Europe dialog payload (`0x800044F0`) occupy
 different gaps, so they combine in any order.
+
+## Region
+
+The patcher never touches the title ID. Some Ranch WADs carry a TMD whose region field (`0x19C`) disagrees
+with the title ID (for example a European title marked USA), which a console only runs with a
+"region free everything" hack. Every patched WAD has the TMD region set to 3 (region-free).

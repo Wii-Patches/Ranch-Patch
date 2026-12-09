@@ -38,6 +38,8 @@ def make_wad(dol, title_id=TITLE_ID):
     tmd = bytearray(0x1E4 + 36 * 2)
     struct.pack_into('>I', tmd, 0, 0x00010001)
     struct.pack_into('>H', tmd, 0x1DE, 2)
+    tmd[0x18C:0x194] = title_id
+    struct.pack_into('>H', tmd, wad.TMD_REGION, 2)       # deliberately wrong for a USA title
     struct.pack_into('>Q', tmd, wad.TMD_IOS, 0x0000000100000023)
     w.tik, w.tmd = tik, tmd
     w.contents = [[18, 0, 1, b'other content'], [14, 1, 1, lz11.compress(dol)]]
@@ -115,6 +117,13 @@ class WadRoundTrip(unittest.TestCase):
         self.assertEqual(w.ios, 58)
         self.assertEqual(lz11.decompress(w.content(1)[3]), patcher.apply(stock_dol(), {'sdhc', 'controller'}, lambda _: None))
         self.assertEqual(w.content(0)[3], b'other content')
+
+    def test_region_free_and_title_id_untouched(self):
+        for which in (['sdhc'], ['controller']):
+            w = self.patch(which)
+            self.assertEqual(w.region, 3)
+            self.assertEqual(w.title_id, TITLE_ID)
+            self.assertEqual(bytes(w.tmd[0x18C:0x194]), TITLE_ID)
 
     def test_toggles(self):
         w = self.patch(['controller'])

@@ -23,6 +23,7 @@ TITLES = {
     'WBMP': 'My Pokemon Ranch (Europe)',
     'WBMJ': 'Minna no Pokemon Bokujou (Japan)',
 }
+REGION_FREE = 3
 GAME_CONTENT = 1             # 00000001.app, the LZ11-compressed main DOL
 FEATURES = ('sdhc', 'controller')
 
@@ -62,6 +63,11 @@ def patch_wad(src, dst, key, which, log=print):
         was = w.ios
         w.set_ios(sdhc.IOS)
         log('SDHC: title now requires IOS%d (was IOS%d)' % (sdhc.IOS, was))
+    # Some Ranch WADs ship a TMD whose region disagrees with the title ID (e.g. a European title marked USA),
+    # which a console refuses without a "region free everything" hack.  Mark the TMD region-free.
+    was = w.region
+    w.set_region(REGION_FREE)
+    log('TMD region: %d -> %d (region-free); title ID unchanged' % (was, REGION_FREE))
     log('writing %s' % dst)
     with open(dst, 'wb') as f:
         f.write(w.build())
