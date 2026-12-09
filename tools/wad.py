@@ -11,7 +11,6 @@ import struct
 
 from Crypto.Cipher import AES
 
-TMD_REGION = 0x19C       # 2-byte region: 0 JPN, 1 USA, 2 EUR, 3 region-free, 4 KOR
 TMD_IOS = 0x184          # 8-byte "required IOS" title ID, in an RSA-2048-signed TMD
 
 
@@ -78,15 +77,6 @@ class Wad:
         if struct.unpack('>I', self.tmd[:4])[0] != 0x00010001:
             raise ValueError('unexpected TMD signature type')
         self.tmd[TMD_IOS:TMD_IOS + 8] = struct.pack('>Q', 0x0000000100000000 | ios)
-
-    # -- region -------------------------------------------------------------------------------------
-    @property
-    def region(self):
-        return struct.unpack('>H', self.tmd[TMD_REGION:TMD_REGION + 2])[0]
-
-    def set_region(self, region):
-        """Set the TMD region field only; the title ID is left untouched."""
-        self.tmd[TMD_REGION:TMD_REGION + 2] = struct.pack('>H', region)
 
     # -- fake signing -------------------------------------------------------------------------------
     @staticmethod
