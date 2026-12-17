@@ -5,6 +5,7 @@ Format (big-endian):
     b"CPAD"  u32 entry  u32 count
     count x { u32 addr  u32 size  size bytes, zero-padded to 4 }
 """
+
 import struct
 import sys
 
@@ -20,15 +21,15 @@ def sections(elf):
     shentsize, shnum, shstrndx = struct.unpack_from(">HHH", elf, 0x2E)
     hdrs = [struct.unpack_from(">10I", elf, shoff + i * shentsize) for i in range(shnum)]
     strtab = hdrs[shstrndx]
-    names = elf[strtab[4]:strtab[4] + strtab[5]]
+    names = elf[strtab[4] : strtab[4] + strtab[5]]
     out = []
     for h in hdrs:
         name_off, sh_type, flags, addr, off, size = h[:6]
-        name = names[name_off:names.index(b"\0", name_off)].decode()
+        name = names[name_off : names.index(b"\0", name_off)].decode()
         if flags & SHF_ALLOC and size:
             if sh_type == SHT_NOBITS:
                 sys.exit(f"pack.py: {name} has no file contents (bss?)")
-            out.append((name, addr, elf[off:off + size]))
+            out.append((name, addr, elf[off : off + size]))
     return entry, out
 
 
