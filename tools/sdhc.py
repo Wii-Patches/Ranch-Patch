@@ -9,6 +9,7 @@ holds the SDHC flag at 0x80004F04, the guard at 0x80004F78 and helpers at 0x8000
 0x80004F50.  It must still be zero (otherwise the DOL is already patched, or another mod uses the gap),
 and every hook site must still hold the original instruction.
 """
+
 import struct
 
 IOS = 58
@@ -49,14 +50,14 @@ SITES = [
 def apply(dol):
     """Patch the decompressed DOL (a bytearray) in place."""
     if len(dol) < SITES[-1][0] + 4:
-        raise ValueError('main.dol is too short to be the game')
-    if dol[CAVE_OFFSET:CAVE_OFFSET + len(CAVE)] == CAVE:
-        raise ValueError('SDHC support is already patched in')
-    if any(dol[CAVE_OFFSET:CAVE_OFFSET + len(CAVE)]):
-        raise ValueError('the SDHC codecave is not empty: this is not the stock main.dol')
+        raise ValueError("main.dol is too short to be the game")
+    if dol[CAVE_OFFSET : CAVE_OFFSET + len(CAVE)] == CAVE:
+        raise ValueError("SDHC support is already patched in")
+    if any(dol[CAVE_OFFSET : CAVE_OFFSET + len(CAVE)]):
+        raise ValueError("the SDHC codecave is not empty: this is not the stock main.dol")
     for off, _new, old in SITES:
-        if struct.unpack_from('>I', dol, off)[0] != old:
-            raise ValueError('unexpected instruction at 0x%X: this is not the stock main.dol' % off)
-    dol[CAVE_OFFSET:CAVE_OFFSET + len(CAVE)] = CAVE
+        if struct.unpack_from(">I", dol, off)[0] != old:
+            raise ValueError("unexpected instruction at 0x%X: this is not the stock main.dol" % off)
+    dol[CAVE_OFFSET : CAVE_OFFSET + len(CAVE)] = CAVE
     for off, new, _old in SITES:
-        struct.pack_into('>I', dol, off, new)
+        struct.pack_into(">I", dol, off, new)
